@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Health Education Exam Portal</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Font Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Times New Roman"', 'Times', 'serif'],
+                        sans: ['"Times New Roman"', 'sans-serif'], // Overriding sans to default to Times as requested for "gorgeous UI"
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+        }
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a8a; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1e40af; 
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Icons (SVG replacements for Lucide) ---
+        const IconClock = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        );
+        const IconAlertCircle = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        );
+        const IconCheckCircle = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        );
+        const IconFileText = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        );
+        const IconChevronRight = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="9 18 15 12 9 6"></polyline></svg>
+        );
+        const IconUser = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        );
+        const IconAward = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+        );
+        const IconBarChart2 = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        );
+        const IconDownload = (props) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        );
+
+
+        // --- Visual Data Components ---
+
+        const VisualReference = ({ type }) => {
+            if (type === 'narcotics-table') {
+                return (
+                <div className="mb-4 bg-white border border-gray-300 p-3 shadow-sm rounded text-sm font-serif">
+                    <h4 className="font-bold text-center border-b pb-2 mb-2 text-blue-900">Reference: Narcotics Act Classification</h4>
+                    <table className="w-full text-left border-collapse">
+                    <thead>
+                        <tr className="bg-blue-50">
+                        <th className="p-1 border">Type</th>
+                        <th className="p-1 border">Description</th>
+                        <th className="p-1 border">Examples</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                        <td className="p-1 border font-bold">Type 1</td>
+                        <td className="p-1 border">Dangerous, No medical use</td>
+                        <td className="p-1 border">Heroin, Amphetamines (Yaba)</td>
+                        </tr>
+                        <tr>
+                        <td className="p-1 border font-bold">Type 2</td>
+                        <td className="p-1 border">Medical use allowed, Depressant</td>
+                        <td className="p-1 border">Morphine, Opium, Cocaine</td>
+                        </tr>
+                        <tr>
+                        <td className="p-1 border font-bold">Type 5</td>
+                        <td className="p-1 border">Cannabis plants (controlled)</td>
+                        <td className="p-1 border">Marijuana (THC {'>'} 0.2%), Kratom</td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+                );
+            }
+            if (type === 'effects-chart') {
+                return (
+                <div className="mb-4 bg-white border border-gray-300 p-3 shadow-sm rounded text-sm font-serif">
+                    <h4 className="font-bold text-center border-b pb-2 mb-2 text-blue-900">Reference: Drug Action Groups</h4>
+                    <div className="grid grid-cols-2 gap-2">
+                    <div className="bg-red-50 p-2 border border-red-100 rounded">
+                        <strong className="text-red-800">Stimulants</strong><br/>
+                        Alertness, Tension, Dilated Pupils<br/>
+                        <em>(Amphetamines, Cocaine, Tobacco)</em>
+                    </div>
+                    <div className="bg-blue-50 p-2 border border-blue-100 rounded">
+                        <strong className="text-blue-800">Depressants</strong><br/>
+                        Drowsiness, Confusion, Numbness<br/>
+                        <em>(Heroin, Morphine, Alcohol, Volatile Matter)</em>
+                    </div>
+                    <div className="bg-purple-50 p-2 border border-purple-100 rounded">
+                        <strong className="text-purple-800">Hallucinogens</strong><br/>
+                        Visual/Auditory Hallucinations<br/>
+                        <em>(LSD, Mushrooms)</em>
+                    </div>
+                    <div className="bg-green-50 p-2 border border-green-100 rounded">
+                        <strong className="text-green-800">Combined</strong><br/>
+                        Variable effects (Laughing, Sweets)<br/>
+                        <em>(Marijuana)</em>
+                    </div>
+                    </div>
+                </div>
+                );
+            }
+            if (type === 'cigarette-stats') {
+                return (
+                <div className="mb-4 bg-white border border-gray-300 p-3 shadow-sm rounded text-sm font-serif flex justify-around items-center">
+                    <div className="text-center">
+                    <div className="text-3xl font-bold text-gray-700">4,000</div>
+                    <div className="text-xs uppercase tracking-wide">Chemicals</div>
+                    </div>
+                    <div className="text-center">
+                    <div className="text-3xl font-bold text-orange-600">250</div>
+                    <div className="text-xs uppercase tracking-wide">Toxic Agents</div>
+                    </div>
+                    <div className="text-center">
+                    <div className="text-3xl font-bold text-red-600">50+</div>
+                    <div className="text-xs uppercase tracking-wide">Carcinogens</div>
+                    </div>
+                </div>
+                );
+            }
+            return null;
+        };
+
+        // --- Data: Exam Sets ---
+
+        const setA = [
+        // MCQs
+        { id: 1, section: "General Knowledge", type: 'mcq', text: 'Which substance is classified as a "Stimulant" because it makes the nervous system very alert and tense?', options: ['Alcohol', 'Amphetamines', 'Thinners', 'Morphine'], correctAnswer: 'Amphetamines', hint: 'Look for the drug used by truck drivers to stay awake.', timeLimit: 45, visualRef: 'effects-chart' },
+        { id: 2, section: "General Knowledge", type: 'mcq', text: 'According to the lesson, what is the *primary* cause of Emphysema?', options: ['Drinking alcohol', 'Inhaling volatile matter', 'Smoking cigarettes', 'Injecting heroin'], correctAnswer: 'Smoking cigarettes', hint: 'This disease destroys air sacs in the lungs.', timeLimit: 45 },
+        { id: 3, section: "General Knowledge", type: 'mcq', text: 'Which part of the brain controls logical thinking and is damaged by mental addiction?', options: ['The prefrontal part', 'The brain stem', 'The cerebellum', 'The reward pathway'], correctAnswer: 'The prefrontal part', hint: 'It is the part of the brain responsible for "reasoning."', timeLimit: 45 },
+        { id: 4, section: "General Knowledge", type: 'mcq', text: 'Volatile matter (like glue or paint) enters the body primarily through which method?', options: ['Injection', 'Inhalation', 'Eating', 'Drinking'], correctAnswer: 'Inhalation', hint: 'These are vapors that evaporate quickly.', timeLimit: 45, visualRef: 'effects-chart' },
+        { id: 5, section: "General Knowledge", type: 'mcq', text: 'What is the specific legal classification for Heroin under the Narcotics Act?', options: ['Type 2', 'Type 5', 'Type 1', 'It is legal'], correctAnswer: 'Type 1', hint: 'It is considered a dangerous narcotic with no medical use.', timeLimit: 45, visualRef: 'narcotics-table' },
+        { id: 6, section: "General Knowledge", type: 'mcq', text: '"Cravings for sweets" and "laughing loudly" are side effects of which substance?', options: ['Marijuana', 'Heroin', 'Cigarettes', 'Alcohol'], correctAnswer: 'Marijuana', hint: 'This drug has "Combined Effects" (stimulant and depressant).', timeLimit: 45, visualRef: 'effects-chart' },
+        { id: 7, section: "General Knowledge", type: 'mcq', text: 'Which toxic substance in cigarettes reduces the amount of oxygen in the blood?', options: ['Tar', 'Nicotine', 'Carbon Monoxide', 'Ammonia'], correctAnswer: 'Carbon Monoxide', hint: 'This is a gas, not a sticky solid.', timeLimit: 45 },
+        { id: 8, section: "General Knowledge", type: 'mcq', text: 'If a student has "dirty stains on their nails and fingers," they are likely using:', options: ['Injected drugs', 'Smoked drugs', 'Alcohol', 'Pills'], correctAnswer: 'Smoked drugs', hint: 'Think about how holding a burning object affects the fingers.', timeLimit: 45 },
+        { id: 9, section: "General Knowledge", type: 'mcq', text: 'Mental addiction releases which two chemicals in the brain?', options: ['Oxygen and Carbon Dioxide', 'Dopamine and Serotonin', 'Tar and Nicotine', 'Adrenaline and Insulin'], correctAnswer: 'Dopamine and Serotonin', hint: 'These chemicals make the addict feel "happy."', timeLimit: 45 },
+        { id: 10, section: "General Knowledge", type: 'mcq', text: 'Which organ is most at risk of "Cirrhosis" from long-term alcohol use?', options: ['Lungs', 'Heart', 'Liver', 'Stomach'], correctAnswer: 'Liver', hint: 'This organ has to work hard to remove toxins from the blood.', timeLimit: 45 },
+        
+        // Matching
+        { id: 11, section: "Matching", type: 'matching', text: 'Match the Substance to its Origin/Type', 
+            options: ['Heroin', 'Ecstasy', 'Marijuana', 'Volatile Matter', 'Cocaine'],
+            correctAnswer: { 'Heroin': 'Natural / Depressant', 'Ecstasy': 'Synthetic / Stimulant', 'Marijuana': 'Natural / Combined Effects', 'Volatile Matter': 'Synthetic / Depressant', 'Cocaine': 'Natural / Stimulant' },
+            hint: '"Synthetic" means made by chemicals. "Natural" is from plants.', timeLimit: 180, visualRef: 'effects-chart' 
+        },
+
+        // Cloze
+        { id: 16, section: "Cloze Test", type: 'cloze', text: 'Cigarettes contain many dangers. One main chemical is [1], which stimulates the brain and causes addiction. Another dangerous substance is [2], a sticky brown substance that coats the lungs. This substance is a carcinogen, meaning it can cause [3]. Cigarettes are classified as a "habit [4] substance". Interestingly, nicotine is also used in [5] to kill bugs.',
+            options: ['Tar', 'Nicotine', 'Cancer', 'Addictive', 'Insecticide'],
+            correctAnswer: ['Nicotine', 'Tar', 'Cancer', 'Addictive', 'Insecticide'],
+            hint: 'Review the "Cigarettes" section. Recall what makes lungs turn black.', timeLimit: 180, visualRef: 'cigarette-stats'
+        },
+
+        // True/False
+        { id: 21, section: "True/False", type: 'boolean', text: 'Second-hand smoke is safe for children if they are in a different room.', correctAnswer: 'False', hint: 'Smoke travels through air vents.', timeLimit: 30 },
+        { id: 22, section: "True/False", type: 'boolean', text: 'Alcohol causes blood vessels to expand, making the face red.', correctAnswer: 'True', hint: 'Think about flushing.', timeLimit: 30 },
+        { id: 23, section: "True/False", type: 'boolean', text: 'Addicts usually gain weight and look healthy.', correctAnswer: 'False', hint: 'Drugs often suppress appetite.', timeLimit: 30 },
+        { id: 24, section: "True/False", type: 'boolean', text: 'Amphetamines cause the user to feel drowsy immediately after taking them.', correctAnswer: 'False', hint: 'They are stimulants.', timeLimit: 30 },
+        { id: 25, section: "True/False", type: 'boolean', text: 'Type 1 narcotics like Heroin are used for medical treatment.', correctAnswer: 'False', hint: 'Check the Narcotics Act table.', timeLimit: 30, visualRef: 'narcotics-table' },
+
+        // Open Ended
+        { id: 26, section: "Critical Thinking", type: 'text', text: 'Look at the "Narcotics Act" table. Which "Type" category allows for medical use but acts as a depressant?', correctAnswer: 'Type 2', hint: 'It is not Type 1.', timeLimit: 60, visualRef: 'narcotics-table' },
+        { id: 27, section: "Critical Thinking", type: 'text', text: 'According to the statistics, how many toxic chemicals are created after a cigarette is burnt?', correctAnswer: '250', hint: 'Find the number in the "Second-Hand Smoke" box.', timeLimit: 60, visualRef: 'cigarette-stats' },
+        { id: 28, section: "Critical Thinking", type: 'text', text: 'What specific percentage of THC must Marijuana contain to be classified as a generic "Narcotic" rather than a controlled plant?', correctAnswer: '0.2', hint: 'Look for the number "0.2" in the text.', timeLimit: 60, visualRef: 'narcotics-table' },
+        { id: 29, section: "Critical Thinking", type: 'text', text: 'Name ONE specific disease caused by "Volatile Matter" that affects the blood cells.', correctAnswer: 'Leukemia', hint: 'Look at the "Associated Health Risks" column.', timeLimit: 60 },
+        { id: 30, section: "Critical Thinking", type: 'text', text: 'If a person is "paranoid" and hearing sounds that are not there, what category of drug effect are they likely experiencing?', correctAnswer: 'Hallucinogens', hint: 'The category starts with H.', timeLimit: 60, visualRef: 'effects-chart' },
+        { id: 31, section: "Critical Thinking", type: 'text', text: 'Based on the "Physical Changes" list, what do addicts often wear to hide injection marks?', correctAnswer: 'Long sleeves', hint: 'Clothing item.', timeLimit: 60 },
+        { id: 32, section: "Critical Thinking", type: 'text', text: 'Calculate the difference in "Action Groups": How many groups are listed in the classification table?', correctAnswer: '4', hint: 'Count the headers: Stimulants, Depressants...', timeLimit: 60, visualRef: 'effects-chart' },
+        { id: 33, section: "Critical Thinking", type: 'text', text: 'According to the text, alcohol speeds up blood flow by more than how many percent?', correctAnswer: '1', hint: 'A small number.', timeLimit: 60 },
+        { id: 34, section: "Critical Thinking", type: 'text', text: 'What is the name of the "Action Group" for Marijuana?', correctAnswer: 'Combined Effects', hint: 'It does not fit into just one group.', timeLimit: 60, visualRef: 'effects-chart' },
+        { id: 35, section: "Critical Thinking", type: 'text', text: 'Identify the substance that causes "Numbness of hands and feet" and "muscle atrophy."', correctAnswer: 'Volatile Matter', hint: 'It is usually a glue or spray.', timeLimit: 60 }
+        ];
+
+        const setB = [
+        // MCQs
+        { id: 1, section: "General Knowledge", type: 'mcq', text: 'Which substance acts as a "Depressant," slowing down the nervous system and causing drowsiness?', options: ['Amphetamines', 'Heroin', 'Ecstasy', 'Cocaine'], correctAnswer: 'Heroin', hint: 'This drug causes deep sleep and weak physical capacity.', timeLimit: 45, visualRef: 'effects-chart' },
+        { id: 2, section: "General Knowledge", type: 'mcq', text: 'According to the "Second-Hand Smoke" facts, how many types of carcinogens are in cigarette smoke?', options: ['4,000', '250', '50', '10'], correctAnswer: '50', hint: 'It is the smallest number in the stats box.', timeLimit: 45, visualRef: 'cigarette-stats' },
+        { id: 3, section: "General Knowledge", type: 'mcq', text: 'Drivers who drink alcohol are dangerous because alcohol causes:', options: ['Faster reaction times', 'Improved vision', 'Loss of balance and self-control', 'Increased muscle strength'], correctAnswer: 'Loss of balance and self-control', hint: 'Think about why they crash cars.', timeLimit: 45 },
+        { id: 4, section: "General Knowledge", type: 'mcq', text: 'Which of these is a Behavioral Change in an addict?', options: ['Weight loss', 'Red eyes', 'Stealing money', 'Injection marks'], correctAnswer: 'Stealing money', hint: 'This is an action they do, not a physical mark.', timeLimit: 45 },
+        { id: 5, section: "General Knowledge", type: 'mcq', text: '"Type 2" Narcotics under the Act include which substance?', options: ['Heroin', 'Morphine', 'Marijuana', 'Volatile Matter'], correctAnswer: 'Morphine', hint: 'It is used in hospitals for strong pain relief.', timeLimit: 45, visualRef: 'narcotics-table' },
+        { id: 6, section: "General Knowledge", type: 'mcq', text: 'Pregnant women exposed to second-hand smoke are at risk of:', options: ['Having a baby with high birth weight', 'Sudden Death Syndrome for the baby', 'Improved lung function', 'No effects'], correctAnswer: 'Sudden Death Syndrome for the baby', hint: 'Review the "Effects on Pregnant Women" section.', timeLimit: 45 },
+        { id: 7, section: "General Knowledge", type: 'mcq', text: 'What is the legal status of Marijuana extracts with less than 0.2% THC?', options: ['Strictly illegal narcotic', 'Controlled addictive substance', 'Type 1 Narcotic', 'Completely unregulated'], correctAnswer: 'Controlled addictive substance', hint: 'It is "less" dangerous.', timeLimit: 45, visualRef: 'narcotics-table' },
+        { id: 8, section: "General Knowledge", type: 'mcq', text: 'Amphetamines are often used by which group of workers to stay awake?', options: ['Doctors', 'Teachers', 'Truck and bus drivers', 'Farmers'], correctAnswer: 'Truck and bus drivers', hint: 'People who drive for long hours.', timeLimit: 45 },
+        { id: 9, section: "General Knowledge", type: 'mcq', text: 'Which substance is white powder, bitter, and 4-8 times stronger than morphine?', options: ['Opium', 'Heroin', 'Cocaine', 'Flour'], correctAnswer: 'Heroin', hint: 'It is described as the "most dangerous addictive substance."', timeLimit: 45 },
+        { id: 10, section: "General Knowledge", type: 'mcq', text: 'A "Cocktail" drug usually refers to:', options: ['A mix of alcohol and juice', 'A mixture of several addictive substances', 'A legal medicine', 'Vitamin water'], correctAnswer: 'A mixture of several addictive substances', hint: 'Read the news section about "Widespread Use."', timeLimit: 45 },
+
+        // Matching
+        { id: 11, section: "Matching", type: 'matching', text: 'Match the Symptom to the Drug Category', 
+            options: ['Hallucinations & Dilated Pupils', 'Drowsiness & Confusion', 'Visual & Auditory Hallucinations', 'Alertness & Tension', 'Laughing loudly & Craving sweets'],
+            correctAnswer: { 'Hallucinations & Dilated Pupils': 'Stimulants', 'Drowsiness & Confusion': 'Depressants', 'Visual & Auditory Hallucinations': 'Hallucinogens', 'Alertness & Tension': 'Stimulants', 'Laughing loudly & Craving sweets': 'Combined Effects' },
+            hint: 'Look for the specific "Craving sweets" clue.', timeLimit: 180, visualRef: 'effects-chart' 
+        },
+
+        // Cloze
+        { id: 16, section: "Cloze Test", type: 'cloze', text: 'Alcohol affects the central nervous system within five minutes. It causes a loss of [1], making it hard to walk straight. Drinkers may hear a ringing sound called [2]. Long-term drinking can damage the [3] (causing cirrhosis) and lead to memory loss or [4]. Socially, drunk driving is a major cause of traffic [5].',
+            options: ['Balance', 'Tinnitus', 'Liver', 'Amnesia', 'Accidents'],
+            correctAnswer: ['Balance', 'Tinnitus', 'Liver', 'Amnesia', 'Accidents'],
+            hint: 'Review the "Toxic effects of Alcohol" section.', timeLimit: 180 
+        },
+
+        // True/False
+        { id: 21, section: "True/False", type: 'boolean', text: 'Addicts often isolate themselves and spend long times in the toilet.', correctAnswer: 'True', hint: 'Check the "Social Impacts".', timeLimit: 30 },
+        { id: 22, section: "True/False", type: 'boolean', text: 'Smoking cigarettes only harms the smoker, not people nearby.', correctAnswer: 'False', hint: 'Second-hand smoke.', timeLimit: 30 },
+        { id: 23, section: "True/False", type: 'boolean', text: 'Volatile matter (like glue) can cause blindness or bone marrow damage.', correctAnswer: 'True', hint: 'Review Health Risks.', timeLimit: 30 },
+        { id: 24, section: "True/False", type: 'boolean', text: '"Ice" and "Ecstasy" are types of Depressants.', correctAnswer: 'False', hint: 'They are stimulants.', timeLimit: 30, visualRef: 'effects-chart' },
+        { id: 25, section: "True/False", type: 'boolean', text: 'Heroin addicts are at high risk of contracting HIV from sharing needles.', correctAnswer: 'True', hint: 'Diseases chart.', timeLimit: 30 },
+
+        // Open Ended
+        { id: 26, section: "Critical Thinking", type: 'text', text: 'Which specific disease is described as "plaque building up along the inner walls of the arteries of the heart"?', correctAnswer: 'Coronary Artery Disease', hint: 'It is a type of Heart Disease.', timeLimit: 60 },
+        { id: 27, section: "Critical Thinking", type: 'text', text: 'According to the "Know This!" text, adults exposed to second-hand smoke have a 25-30% higher risk of what disease?', correctAnswer: 'Heart Disease', hint: 'It affects the heart.', timeLimit: 60, visualRef: 'cigarette-stats' },
+        { id: 28, section: "Critical Thinking", type: 'text', text: 'List ONE example of a product that contains "Volatile Matter."', correctAnswer: 'Thinner', hint: 'Used to remove nail polish or paint.', timeLimit: 60 },
+        { id: 29, section: "Critical Thinking", type: 'text', text: 'What happens to the pupils (irises) of a person using Marijuana?', correctAnswer: 'Dilate', hint: 'Do they get smaller or larger?', timeLimit: 60 },
+        { id: 30, section: "Critical Thinking", type: 'text', text: 'Look at the "Narcotics Act." Which Type includes "Acetic Anhydride"?', correctAnswer: 'Type 4', hint: 'Chemicals used to produce other drugs.', timeLimit: 60, visualRef: 'narcotics-table' },
+        { id: 31, section: "Critical Thinking", type: 'text', text: 'What is the "Action Group" for Cigarettes?', correctAnswer: 'Stimulant', hint: 'It stimulates then depresses.', timeLimit: 60, visualRef: 'effects-chart' },
+        { id: 32, section: "Critical Thinking", type: 'text', text: 'According to the news excerpt, what is the age of the youngest addict mentioned?', correctAnswer: '10', hint: 'Look for the number in the "Widespread Use" news box.', timeLimit: 60 },
+        { id: 33, section: "Critical Thinking", type: 'text', text: 'Name the chemical in cigarettes that makes the heart beat faster.', correctAnswer: 'Nicotine', hint: 'It starts with N.', timeLimit: 60 },
+        { id: 34, section: "Critical Thinking", type: 'text', text: 'If a person has "Phobic Neurosis" from Amphetamines, what is their main emotion?', correctAnswer: 'Fear', hint: 'They feel scared or paranoid.', timeLimit: 60 },
+        { id: 35, section: "Critical Thinking", type: 'text', text: 'Alcohol causes the blood vessels to expand. What visible sign does this cause on the face?', correctAnswer: 'Red', hint: 'The face turns a certain color.', timeLimit: 60 }
+        ];
+
+        function ExamPortal() {
+            const [stage, setStage] = useState('login');
+            const [student, setStudent] = useState({ name: '', number: '' });
+            const [selectedSet, setSelectedSet] = useState('A');
+            const [currentQuestions, setCurrentQuestions] = useState([]);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [answers, setAnswers] = useState({});
+            
+            // Timers
+            const [globalTime, setGlobalTime] = useState(40 * 60); // 40 minutes in seconds
+            const [questionTime, setQuestionTime] = useState(0);
+            const [examActive, setExamActive] = useState(false);
+
+            // Refs for timers to clear them
+            const globalTimerRef = useRef(null);
+            const questionTimerRef = useRef(null);
+
+            // --- Handlers ---
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if (student.name && student.number) setStage('selection');
+            };
+
+            const startExam = (set) => {
+                setSelectedSet(set);
+                const qs = set === 'A' ? setA : setB;
+                setCurrentQuestions(qs);
+                setCurrentQIndex(0);
+                setQuestionTime(qs[0].timeLimit);
+                setExamActive(true);
+                setStage('exam');
+            };
+
+            const handleNext = () => {
+                if (currentQIndex < currentQuestions.length - 1) {
+                const nextIndex = currentQIndex + 1;
+                setCurrentQIndex(nextIndex);
+                setQuestionTime(currentQuestions[nextIndex].timeLimit);
+                } else {
+                finishExam();
+                }
+            };
+
+            const finishExam = () => {
+                setExamActive(false);
+                setStage('results');
+            };
+
+            // Global Timer Effect
+            useEffect(() => {
+                if (examActive && globalTime > 0) {
+                globalTimerRef.current = setInterval(() => {
+                    setGlobalTime((prev) => {
+                    if (prev <= 1) {
+                        finishExam();
+                        return 0;
+                    }
+                    return prev - 1;
+                    });
+                }, 1000);
+                }
+                return () => {
+                if (globalTimerRef.current) clearInterval(globalTimerRef.current);
+                };
+            }, [examActive]);
+
+            // Question Timer Effect
+            useEffect(() => {
+                if (examActive && questionTime > 0) {
+                questionTimerRef.current = setInterval(() => {
+                    setQuestionTime((prev) => {
+                    if (prev <= 1) {
+                        // Auto advance
+                        // Using timeout to avoid state clash within render cycle
+                        setTimeout(() => handleNext(), 0);
+                        return 0;
+                    }
+                    return prev - 1;
+                    });
+                }, 1000);
+                } else if (questionTime === 0 && examActive) {
+                // Safety catch if timer hits 0
+                }
+                return () => {
+                if (questionTimerRef.current) clearInterval(questionTimerRef.current);
+                };
+            }, [examActive, questionTime, currentQIndex]);
+
+            // Helpers
+            const formatTime = (seconds) => {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${m}:${s < 10 ? '0' : ''}${s}`;
+            };
+
+            const handleAnswerChange = (val) => {
+                setAnswers(prev => ({ ...prev, [currentQuestions[currentQIndex].id]: val }));
+            };
+
+            const calculateScore = () => {
+                let score = 0;
+                let totalScore = 35; // Total marks defined in prompt
+                const reportDetails = [];
+                
+                // Simple logic for this demo:
+                // MCQ/Boolean = 1 point
+                // Text = 1 point
+                // Matching = 5 points (1 per pair)
+                // Cloze = 5 points (1 per blank)
+
+                currentQuestions.forEach(q => {
+                const ans = answers[q.id];
+                if (!ans) {
+                    reportDetails.push({ id: q.id, correct: false, section: q.section, question: q.text, userAnswer: 'No Answer', correctAnswer: q.correctAnswer });
+                    return;
+                }
+
+                let isCorrect = false;
+
+                if (q.type === 'mcq' || q.type === 'boolean') {
+                    isCorrect = ans === q.correctAnswer;
+                    if (isCorrect) score += 1;
+                } else if (q.type === 'text') {
+                    // Loose string matching for open ended
+                    isCorrect = typeof q.correctAnswer === 'string' && ans.toLowerCase().includes(q.correctAnswer.toLowerCase());
+                    if (isCorrect) score += 1;
+                } else if (q.type === 'matching') {
+                    // Calculate partial
+                    let matches = 0;
+                    const correctMap = q.correctAnswer;
+                    Object.keys(correctMap).forEach(key => {
+                    if (ans[key] === correctMap[key]) matches++;
+                    });
+                    if (matches === 5) isCorrect = true;
+                    score += matches; // 1 mark per match
+                } else if (q.type === 'cloze') {
+                    let matches = 0;
+                    const correctArr = q.correctAnswer;
+                    correctArr.forEach((val, idx) => {
+                    if (ans[idx] === val) matches++;
+                    });
+                    if (matches === 5) isCorrect = true;
+                    score += matches;
+                }
+
+                reportDetails.push({
+                    id: q.id,
+                    correct: isCorrect,
+                    section: q.section,
+                    question: q.text.substring(0, 50) + '...',
+                    userAnswer: JSON.stringify(ans),
+                    correctAnswer: JSON.stringify(q.correctAnswer)
+                });
+                });
+
+                return { score, reportDetails };
+            };
+
+            const generateWordDoc = (score, details) => {
+                const header = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Exam Report</title></head><body>
+                <h1 style="text-align:center; font-family: 'Times New Roman';">Official Grading Report</h1>
+                <h3 style="text-align:center; font-family: 'Times New Roman';">Student: ${student.name} (${student.number})</h3>
+                <hr/>
+                <p><strong>Set:</strong> ${selectedSet}</p>
+                <p><strong>Total Score:</strong> ${score} / 35</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+                <br/>
+                <h2>Performance Breakdown</h2>
+                <table border="1" style="width:100%; border-collapse: collapse; font-family: 'Times New Roman';">
+                    <tr style="background-color: #f0f0f0;">
+                    <th>Q#</th>
+                    <th>Section</th>
+                    <th>Result</th>
+                    <th>Notes</th>
+                    </tr>
+                    ${details.map(d => `
+                    <tr>
+                        <td>${d.id}</td>
+                        <td>${d.section}</td>
+                        <td style="color: ${d.correct ? 'green' : 'red'}; font-weight:bold;">${d.correct ? 'CORRECT' : 'INCORRECT'}</td>
+                        <td>${d.correct ? 'Excellent understanding.' : 'Review this topic in study materials.'}</td>
+                    </tr>
+                    `).join('')}
+                </table>
+                <br/>
+                <h3>Areas for Improvement:</h3>
+                <ul>
+                    ${details.filter(d => !d.correct).map(d => `<li>Review <strong>${d.section}</strong>: ${d.question}</li>`).slice(0, 5).join('')}
+                </ul>
+                </body></html>
+                `;
+                
+                const blob = new Blob(['\ufeff', header], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${student.name}_Exam_Report.doc`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            // --- Render Components ---
+
+            const renderQuestion = () => {
+                const q = currentQuestions[currentQIndex];
+                const savedAnswer = answers[q.id];
+
+                return (
+                <div className="w-full max-w-4xl mx-auto bg-amber-50 rounded-lg shadow-xl overflow-hidden border border-amber-200">
+                    {/* Exam Header */}
+                    <div className="bg-blue-900 text-white p-4 flex justify-between items-center font-serif">
+                    <div>
+                        <h2 className="text-xl font-bold tracking-wide">Grade 7 Health Education</h2>
+                        <p className="text-sm opacity-80">Set {selectedSet} • {student.name} ({student.number})</p>
+                    </div>
+                    <div className="flex gap-4 text-center">
+                        <div className={`p-2 rounded bg-blue-800 border border-blue-700 min-w-[80px] ${questionTime < 10 ? 'animate-pulse bg-red-900' : ''}`}>
+                        <div className="text-xs uppercase opacity-70">Question</div>
+                        <div className="font-mono text-xl font-bold">{formatTime(questionTime)}</div>
+                        </div>
+                        <div className="p-2 rounded bg-blue-800 border border-blue-700 min-w-[80px]">
+                        <div className="text-xs uppercase opacity-70">Total</div>
+                        <div className="font-mono text-xl font-bold">{formatTime(globalTime)}</div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row">
+                    {/* Left Panel: Question */}
+                    <div className="flex-1 p-8 font-serif">
+                        <div className="mb-6 flex justify-between items-start">
+                        <span className="bg-blue-100 text-blue-900 px-3 py-1 rounded-full text-sm font-bold border border-blue-200">
+                            Question {currentQIndex + 1} / {currentQuestions.length}
+                        </span>
+                        <span className="text-gray-500 italic text-sm text-right max-w-xs">{q.section}</span>
+                        </div>
+
+                        <div className="mb-6">
+                        <h3 className="text-2xl text-gray-900 leading-relaxed mb-4">{q.text}</h3>
+                        
+                        {/* Visual Ref */}
+                        {q.visualRef && <VisualReference type={q.visualRef} />}
+
+                        {/* Render Inputs based on type */}
+                        {q.type === 'mcq' && q.options && (
+                            <div className="space-y-3">
+                            {(q.options).map((opt) => (
+                                <button
+                                key={opt}
+                                onClick={() => handleAnswerChange(opt)}
+                                className={`w-full text-left p-4 rounded border transition-all duration-200 flex items-center group
+                                    ${savedAnswer === opt 
+                                    ? 'bg-blue-600 text-white border-blue-700 shadow-md' 
+                                    : 'bg-white hover:bg-blue-50 border-gray-300 text-gray-800 hover:border-blue-300'}`}
+                                >
+                                <div className={`w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center
+                                    ${savedAnswer === opt ? 'border-white bg-white' : 'border-gray-400 group-hover:border-blue-400'}`}>
+                                    {savedAnswer === opt && <div className="w-3 h-3 rounded-full bg-blue-600" />}
+                                </div>
+                                <span className="text-lg">{opt}</span>
+                                </button>
+                            ))}
+                            </div>
+                        )}
+
+                        {q.type === 'boolean' && (
+                            <div className="flex gap-4 mt-6">
+                            {['True', 'False'].map((opt) => (
+                                <button
+                                key={opt}
+                                onClick={() => handleAnswerChange(opt)}
+                                className={`flex-1 p-6 rounded-lg border-2 text-xl font-bold transition-colors
+                                    ${savedAnswer === opt 
+                                    ? opt === 'True' ? 'bg-green-600 text-white border-green-700' : 'bg-red-600 text-white border-red-700'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400'
+                                    }`}
+                                >
+                                {opt}
+                                </button>
+                            ))}
+                            </div>
+                        )}
+
+                        {q.type === 'text' && (
+                            <div className="mt-4">
+                            <input 
+                                type="text" 
+                                value={savedAnswer || ''}
+                                onChange={(e) => handleAnswerChange(e.target.value)}
+                                placeholder="Type your answer here..."
+                                className="w-full p-4 text-lg border-2 border-blue-200 rounded focus:border-blue-600 focus:outline-none bg-white font-sans"
+                                autoFocus
+                            />
+                            <p className="text-sm text-gray-500 mt-2">Short answer only (number or phrase)</p>
+                            </div>
+                        )}
+
+                        {q.type === 'matching' && q.options && (
+                            <div className="space-y-4">
+                            <p className="text-sm text-gray-600 mb-2">Select the correct pair for each item:</p>
+                            {(q.options).map((leftItem) => (
+                                <div key={leftItem} className="flex items-center gap-4 bg-white p-2 rounded border border-gray-200">
+                                <span className="w-1/3 font-bold text-gray-800">{leftItem}</span>
+                                <span className="text-gray-400">→</span>
+                                <select 
+                                    className="flex-1 p-2 border border-gray-300 rounded bg-gray-50 font-sans"
+                                    value={savedAnswer?.[leftItem] || ''}
+                                    onChange={(e) => {
+                                        const newAns = { ...(savedAnswer || {}), [leftItem]: e.target.value };
+                                        handleAnswerChange(newAns);
+                                    }}
+                                >
+                                    <option value="">Select Origin/Type...</option>
+                                    <option value="Natural / Depressant">Natural / Depressant</option>
+                                    <option value="Synthetic / Stimulant">Synthetic / Stimulant</option>
+                                    <option value="Natural / Combined Effects">Natural / Combined Effects</option>
+                                    <option value="Synthetic / Depressant">Synthetic / Depressant</option>
+                                    <option value="Natural / Stimulant">Natural / Stimulant</option>
+                                    <option value="Stimulants">Stimulants (Symptom)</option>
+                                    <option value="Depressants">Depressants (Symptom)</option>
+                                    <option value="Hallucinogens">Hallucinogens (Symptom)</option>
+                                    <option value="Combined Effects">Combined Effects (Symptom)</option>
+                                </select>
+                                </div>
+                            ))}
+                            </div>
+                        )}
+
+                        {q.type === 'cloze' && (
+                            <div className="leading-loose text-lg text-justify bg-white p-6 rounded border border-gray-200 shadow-inner">
+                            {/* This is a visual representation of the cloze logic for the MVP */}
+                            {q.text.split(/\[\d+\]/).map((part, index, array) => (
+                                <React.Fragment key={index}>
+                                {part}
+                                {index < array.length - 1 && (
+                                    <select 
+                                    className="mx-1 border-b-2 border-blue-500 bg-blue-50 text-blue-900 font-bold px-1 py-1 focus:outline-none focus:bg-blue-100"
+                                    value={savedAnswer?.[index] || ''}
+                                    onChange={(e) => {
+                                        const newAns = { ...(savedAnswer || {}), [index]: e.target.value };
+                                        handleAnswerChange(newAns);
+                                    }}
+                                    >
+                                        <option value="">___</option>
+                                        {(q.options).map(o => <option key={o} value={o}>{o}</option>)}
+                                    </select>
+                                )}
+                                </React.Fragment>
+                            ))}
+                            </div>
+                        )}
+
+                        </div>
+
+                        {/* Hint Box */}
+                        <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded text-yellow-800 flex items-start gap-3">
+                        <IconAlertCircle size={20} className="mt-1 flex-shrink-0" />
+                        <div>
+                            <strong className="block text-sm uppercase tracking-wide opacity-80 mb-1">Guided Learning Hint</strong>
+                            <p className="italic font-serif">"{q.hint}"</p>
+                        </div>
+                        </div>
+                    </div>
+
+                    {/* Right Panel: Action */}
+                    <div className="w-full md:w-20 bg-gray-50 border-t md:border-t-0 md:border-l border-gray-200 flex md:flex-col justify-between items-center p-4">
+                        <div className="hidden md:block"></div> {/* Spacer */}
+                        <button
+                            onClick={handleNext}
+                            className="group flex flex-col items-center justify-center gap-2 w-full md:w-auto p-3 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors shadow-lg"
+                        >
+                            <div className="w-10 h-10 rounded-full border-2 border-blue-400 flex items-center justify-center group-hover:bg-blue-700">
+                            <IconChevronRight size={24} />
+                            </div>
+                            <span className="text-xs font-bold uppercase tracking-wider">
+                            {currentQIndex === currentQuestions.length - 1 ? 'Finish' : 'Next'}
+                            </span>
+                        </button>
+                        <div className="hidden md:block text-center text-xs text-gray-400 font-sans">
+                            {Math.round(((currentQIndex + 1) / currentQuestions.length) * 100)}%<br/>Complete
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                );
+            };
+
+            if (stage === 'login') {
+                return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 flex items-center justify-center p-4">
+                    <div className="bg-white p-8 rounded-xl shadow-2xl max-w-md w-full border-4 border-double border-blue-100">
+                    <div className="text-center mb-8">
+                        <div className="flex justify-center mb-4"><IconAward className="w-16 h-16 text-yellow-500" /></div>
+                        <h1 className="text-3xl font-bold font-serif text-blue-900">Health Education Exam</h1>
+                        <p className="text-gray-500 mt-2 font-serif">Grade 7 • Thai Bilingual Program</p>
+                    </div>
+                    <form onSubmit={handleLogin} className="space-y-6">
+                        <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Student Name</label>
+                        <div className="relative">
+                            <div className="absolute left-3 top-3 text-gray-400"><IconUser size={20} /></div>
+                            <input 
+                            type="text" 
+                            required
+                            className="w-full pl-10 pr-4 py-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            value={student.name}
+                            onChange={e => setStudent({...student, name: e.target.value})}
+                            placeholder="Enter full name"
+                            />
+                        </div>
+                        </div>
+                        <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Student Number</label>
+                        <input 
+                            type="text" 
+                            required
+                            className="w-full px-4 py-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                            value={student.number}
+                            onChange={e => setStudent({...student, number: e.target.value})}
+                            placeholder="e.g. 05412"
+                        />
+                        </div>
+                        <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors shadow-lg">
+                        Enter Portal
+                        </button>
+                    </form>
+                    </div>
+                </div>
+                );
+            }
+
+            if (stage === 'selection') {
+                return (
+                <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+                    <div className="max-w-4xl w-full">
+                    <div className="text-center mb-10">
+                        <h2 className="text-3xl font-serif text-blue-900 mb-2">Welcome, {student.name}</h2>
+                        <p className="text-gray-600">Please select your assigned examination set.</p>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-8">
+                        {['A', 'B'].map((set) => (
+                        <button 
+                            key={set}
+                            onClick={() => startExam(set)}
+                            className="group relative bg-white p-8 rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 border-t-4 border-blue-500 hover:scale-105"
+                        >
+                            <div className="absolute top-4 right-4 text-gray-300 group-hover:text-blue-100 transition-colors">
+                            <IconFileText size={100} />
+                            </div>
+                            <h3 className="text-6xl font-serif font-bold text-blue-900 mb-4">Set {set}</h3>
+                            <p className="text-gray-500 font-serif text-lg">
+                            {set === 'A' ? 'Biological Effects & Classification' : 'Social Impact & Behavioral Risks'}
+                            </p>
+                            <div className="mt-8 flex items-center text-blue-600 font-bold uppercase tracking-wider text-sm">
+                            Start Exam <IconChevronRight className="ml-2 group-hover:translate-x-2 transition-transform" />
+                            </div>
+                        </button>
+                        ))}
+                    </div>
+                    </div>
+                </div>
+                );
+            }
+
+            if (stage === 'results') {
+                const { score, reportDetails } = calculateScore();
+                const percentage = Math.round((score / 35) * 100);
+                const grade = percentage >= 80 ? 'A' : percentage >= 70 ? 'B' : percentage >= 60 ? 'C' : 'D';
+
+                return (
+                <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-serif">
+                    <div className="bg-white p-8 md:p-12 rounded-xl shadow-2xl max-w-3xl w-full border border-gray-200">
+                    <div className="text-center mb-8">
+                        <div className="inline-block p-4 rounded-full bg-green-100 text-green-600 mb-4">
+                        <IconCheckCircle size={48} />
+                        </div>
+                        <h2 className="text-4xl font-bold text-gray-800 mb-2">Submission Complete</h2>
+                        <p className="text-gray-500">Your answer sheet has been automatically graded.</p>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-6 mb-8">
+                        <div className="col-span-1 bg-blue-50 p-6 rounded-lg border border-blue-100 text-center">
+                        <span className="block text-gray-500 text-sm uppercase tracking-wide">Total Score</span>
+                        <span className="block text-5xl font-bold text-blue-900 my-2">{score}<span className="text-2xl text-gray-400">/35</span></span>
+                        <span className="inline-block px-3 py-1 bg-blue-200 text-blue-800 rounded-full text-sm font-bold">Grade {grade}</span>
+                        </div>
+                        
+                        <div className="col-span-2 space-y-4">
+                        <h3 className="font-bold text-gray-800 border-b pb-2 flex items-center gap-2">
+                            <IconBarChart2 size={18} /> Performance Analysis
+                        </h3>
+                        <div className="text-sm space-y-2">
+                            <p><strong>Strengths:</strong> {reportDetails.filter(d => d.correct).slice(0,2).map(d => d.section).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'N/A'}</p>
+                            <p className="text-red-600"><strong>Review Needed:</strong> {reportDetails.filter(d => !d.correct).slice(0,2).map(d => d.section).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'None!'}</p>
+                        </div>
+                        <div className="bg-gray-100 p-4 rounded text-sm italic text-gray-600">
+                            "Keep up the good work! Focus on reviewing the areas marked in red for your next assessment."
+                        </div>
+                        </div>
+                    </div>
+
+                    <button 
+                        onClick={() => generateWordDoc(score, reportDetails)}
+                        className="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-4 rounded-lg flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl"
+                    >
+                        <IconDownload size={24} />
+                        Download Official Grading Report (.doc)
+                    </button>
+
+                    <p className="text-center text-xs text-gray-400 mt-6">
+                        Report generated for {student.name} • {new Date().toLocaleString()}
+                    </p>
+                    </div>
+                </div>
+                );
+            }
+
+            // Exam Stage
+            return (
+                <div className="min-h-screen bg-gray-100 py-8 px-4 flex flex-col items-center">
+                {renderQuestion()}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ExamPortal />);
+    </script>
+</body>
+</html>
